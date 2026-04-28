@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code — Buenas Prácticas</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #d97706;
+      --accent2: #f59e0b;
+      --green: #3fb950;
+      --blue: #58a6ff;
+      --purple: #bc8cff;
+      --red: #f85149;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 60%, #1a0a00 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(217,119,6,.18) 0%, transparent 70%);
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(217,119,6,.15);
+      border: 1px solid rgba(217,119,6,.4);
+      color: var(--accent2);
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 580px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: border-color .2s, transform .2s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .icon-amber  { background: rgba(217,119,6,.15); }
+    .icon-green  { background: rgba(63,185,80,.15);  }
+    .icon-blue   { background: rgba(88,166,255,.15); }
+    .icon-purple { background: rgba(188,140,255,.15);}
+    .icon-red    { background: rgba(248,81,73,.15);  }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-subtitle {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── Sections inside cards ── */
+    .section-label {
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin: 18px 0 8px;
+    }
+    .section-label:first-of-type { margin-top: 0; }
+
+    /* ── Code / command items ── */
+    .item-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: .875rem;
+    }
+    .item-code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      color: var(--accent2);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .item-desc { color: var(--muted); }
+
+    /* ── File tree ── */
+    .file-tree {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .82rem;
+      line-height: 1.9;
+    }
+    .file-tree .dir  { color: var(--blue); font-weight: 600; }
+    .file-tree .file { color: var(--text); }
+    .file-tree .imp  { color: var(--accent2); font-weight: 600; }
+    .file-tree .note { color: var(--muted); font-size: .75rem; }
+
+    /* ── Practice list ── */
+    .practice-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .practice-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: .875rem;
+    }
+    .practice-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .dot-green  { background: var(--green);  }
+    .dot-blue   { background: var(--blue);   }
+    .dot-amber  { background: var(--accent2);}
+    .dot-purple { background: var(--purple); }
+    .dot-red    { background: var(--red);    }
+    .practice-item strong { color: var(--text); }
+    .practice-item span   { color: var(--muted); }
+
+    /* ── Tag pills ── */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag {
+      font-size: .7rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .tag-green  { background: rgba(63,185,80,.12);  color: var(--green);  border: 1px solid rgba(63,185,80,.3);  }
+    .tag-blue   { background: rgba(88,166,255,.12); color: var(--blue);   border: 1px solid rgba(88,166,255,.3); }
+    .tag-amber  { background: rgba(245,158,11,.12); color: var(--accent2);border: 1px solid rgba(245,158,11,.3); }
+    .tag-purple { background: rgba(188,140,255,.12);color: var(--purple); border: 1px solid rgba(188,140,255,.3);}
+    .tag-red    { background: rgba(248,81,73,.12);  color: var(--red);    border: 1px solid rgba(248,81,73,.3);  }
+
+    /* ── Section heading ── */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 40px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-heading h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .section-heading .line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Warning banner ── */
+    .banner {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: rgba(217,119,6,.08);
+      border: 1px solid rgba(217,119,6,.3);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      font-size: .875rem;
+    }
+    .banner-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+    .banner strong { color: var(--accent2); }
+    .banner p { color: var(--muted); margin-top: 4px; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .8rem;
+    }
+    footer a { color: var(--blue); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      header { padding: 36px 16px 28px; }
+      main { padding: 32px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Referencia Rápida</div>
+  <h1>Claude Code</h1>
+  <p>Buenas prácticas, archivos clave y comandos esenciales para trabajar de forma efectiva con el CLI de Anthropic.</p>
+</header>
+
+<main>
+
+  <!-- ══════════════════════════════════════════
+       ARCHIVOS CLAVE
+  ══════════════════════════════════════════ -->
+  <div class="section-heading">
+    <span>📁</span>
+    <h2>Archivos Principales</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="grid-2">
+
+    <!-- Estructura de archivos -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">🗂️</div>
+        <div>
+          <div class="card-title">Estructura de Proyecto</div>
+          <div class="card-subtitle">Archivos que Claude Code lee automáticamente</div>
+        </div>
+      </div>
+      <div class="file-tree">
+        <div><span class="dir">proyecto/</span></div>
+        <div>&nbsp;&nbsp;<span class="imp">CLAUDE.md</span> <span class="note">← instrucciones globales</span></div>
+        <div>&nbsp;&nbsp;<span class="dir">.claude/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="imp">settings.json</span> <span class="note">← permisos y hooks</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">settings.local.json</span> <span class="note">← overrides locales</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">commands/</span> <span class="note">← slash commands custom</span></div>
+        <div>&nbsp;&nbsp;<span class="file">.gitignore</span></div>
+        <div>&nbsp;&nbsp;<span class="file">package.json / pyproject.toml</span></div>
+      </div>
+      <div class="section-label">Prioridad de lectura</div>
+      <ul class="practice-list">
+        <li class="practice-item">
+          <span class="practice-dot dot-green"></span>
+          <div><strong>CLAUDE.md raíz</strong> <span>— siempre cargado</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-blue"></span>
+          <div><strong>CLAUDE.md de subcarpetas</strong> <span>— cargado según contexto</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-amber"></span>
+          <div><strong>.claude/settings.json</strong> <span>— permisos de proyecto</span></div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- CLAUDE.md -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-amber">📄</div>
+        <div>
+          <div class="card-title">CLAUDE.md</div>
+          <div class="card-subtitle">El archivo más importante del proyecto</div>
+        </div>
+      </div>
+      <ul class="practice-list">
+        <li class="practice-item">
+          <span class="practice-dot dot-green"></span>
+          <div><strong>Contexto del proyecto</strong> <span>— stack, arquitectura, convenciones de código</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-blue"></span>
+          <div><strong>Comandos frecuentes</strong> <span>— cómo instalar, buildear y testear</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-amber"></span>
+          <div><strong>Reglas de negocio</strong> <span>— restricciones y decisiones de diseño</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-purple"></span>
+          <div><strong>Estilo de código</strong> <span>— linter, formatter, naming conventions</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-red"></span>
+          <div><strong>Lo que NO hacer</strong> <span>— patrones a evitar explícitamente</span></div>
+        </li>
+      </ul>
+      <div class="tags" style="margin-top:16px">
+        <span class="tag tag-green">Versionado en git</span>
+        <span class="tag tag-blue">Jerárquico</span>
+        <span class="tag tag-amber">Auto-cargado</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- settings.json -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <div class="card-icon icon-purple">⚙️</div>
+      <div>
+        <div class="card-title">.claude/settings.json — Configuración y Permisos</div>
+        <div class="card-subtitle">Controla qué herramientas y comandos puede ejecutar Claude sin pedir permiso</div>
+      </div>
+    </div>
+    <div class="grid-3" style="margin:0">
+      <div>
+        <div class="section-label">Permisos comunes</div>
+        <ul class="item-list">
+          <li class="item"><code class="item-code">Bash(npm:*)</code><span class="item-desc">todos los comandos npm</span></li>
+          <li class="item"><code class="item-code">Bash(git:*)</code><span class="item-desc">operaciones de git</span></li>
+          <li class="item"><code class="item-code">Read(*)</code><span class="item-desc">lectura de cualquier archivo</span></li>
+          <li class="item"><code class="item-code">Edit(*)</code><span class="item-desc">edición de archivos</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Hooks disponibles</div>
+        <ul class="item-list">
+          <li class="item"><code class="item-code">PreToolUse</code><span class="item-desc">antes de ejecutar herramienta</span></li>
+          <li class="item"><code class="item-code">PostToolUse</code><span class="item-desc">después de ejecutar herramienta</span></li>
+          <li class="item"><code class="item-code">Stop</code><span class="item-desc">al finalizar la sesión</span></li>
+          <li class="item"><code class="item-code">SessionStart</code><span class="item-desc">al iniciar sesión</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Niveles de configuración</div>
+        <ul class="item-list">
+          <li class="item"><code class="item-code">~/.claude/</code><span class="item-desc">global (todos los proyectos)</span></li>
+          <li class="item"><code class="item-code">.claude/</code><span class="item-desc">proyecto (compartido en git)</span></li>
+          <li class="item"><code class="item-code">settings.local</code><span class="item-desc">local (no en git)</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       COMANDOS CLI
+  ══════════════════════════════════════════ -->
+  <div class="section-heading">
+    <span>⌨️</span>
+    <h2>Comandos CLI</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-green">🚀</div>
+        <div>
+          <div class="card-title">Inicio de Sesión</div>
+          <div class="card-subtitle">Modos de invocar Claude Code</div>
+        </div>
+      </div>
+      <ul class="item-list">
+        <li class="item"><code class="item-code">claude</code><span class="item-desc">sesión interactiva (REPL)</span></li>
+        <li class="item"><code class="item-code">claude "tarea"</code><span class="item-desc">ejecutar tarea directamente</span></li>
+        <li class="item"><code class="item-code">claude -p "prompt"</code><span class="item-desc">modo no interactivo (pipe)</span></li>
+        <li class="item"><code class="item-code">claude --resume</code><span class="item-desc">retomar sesión anterior</span></li>
+        <li class="item"><code class="item-code">claude --continue</code><span class="item-desc">continuar última conversación</span></li>
+        <li class="item"><code class="item-code">claude --model opus</code><span class="item-desc">elegir modelo específico</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">💬</div>
+        <div>
+          <div class="card-title">Slash Commands</div>
+          <div class="card-subtitle">Comandos dentro de la sesión interactiva</div>
+        </div>
+      </div>
+      <ul class="item-list">
+        <li class="item"><code class="item-code">/help</code><span class="item-desc">ver todos los comandos disponibles</span></li>
+        <li class="item"><code class="item-code">/clear</code><span class="item-desc">limpiar contexto de conversación</span></li>
+        <li class="item"><code class="item-code">/compact</code><span class="item-desc">compactar contexto para ahorrar tokens</span></li>
+        <li class="item"><code class="item-code">/config</code><span class="item-desc">ver y editar configuración</span></li>
+        <li class="item"><code class="item-code">/cost</code><span class="item-desc">ver uso de tokens de la sesión</span></li>
+        <li class="item"><code class="item-code">/doctor</code><span class="item-desc">diagnóstico del entorno</span></li>
+        <li class="item"><code class="item-code">/init</code><span class="item-desc">crear CLAUDE.md inicial</span></li>
+        <li class="item"><code class="item-code">/review</code><span class="item-desc">revisar PR actual</span></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="grid-3">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-amber">🤖</div>
+        <div>
+          <div class="card-title">Modos de Operación</div>
+        </div>
+      </div>
+      <ul class="item-list">
+        <li class="item"><code class="item-code">--allowedTools</code><span class="item-desc">herramientas permitidas</span></li>
+        <li class="item"><code class="item-code">--disallowedTools</code><span class="item-desc">herramientas bloqueadas</span></li>
+        <li class="item"><code class="item-code">--dangerously-skip-permissions</code><span class="item-desc">skip confirmaciones (CI/CD)</span></li>
+        <li class="item"><code class="item-code">/fast</code><span class="item-desc">activar modo rápido (Opus)</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-purple">🔍</div>
+        <div>
+          <div class="card-title">Exploración de Código</div>
+        </div>
+      </div>
+      <ul class="item-list">
+        <li class="item"><code class="item-code">/add-dir</code><span class="item-desc">agregar directorio al contexto</span></li>
+        <li class="item"><code class="item-code">@archivo</code><span class="item-desc">referenciar archivo en prompt</span></li>
+        <li class="item"><code class="item-code">#símbolo</code><span class="item-desc">referenciar símbolo del código</span></li>
+        <li class="item"><code class="item-code">/memory</code><span class="item-desc">ver memorias de la sesión</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-red">🔧</div>
+        <div>
+          <div class="card-title">MCP Servers</div>
+        </div>
+      </div>
+      <ul class="item-list">
+        <li class="item"><code class="item-code">claude mcp add</code><span class="item-desc">agregar servidor MCP</span></li>
+        <li class="item"><code class="item-code">claude mcp list</code><span class="item-desc">ver servidores configurados</span></li>
+        <li class="item"><code class="item-code">claude mcp remove</code><span class="item-desc">eliminar servidor MCP</span></li>
+        <li class="item"><code class="item-code">/mcp</code><span class="item-desc">estado de conexiones MCP</span></li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       BUENAS PRÁCTICAS
+  ══════════════════════════════════════════ -->
+  <div class="section-heading">
+    <span>✅</span>
+    <h2>Buenas Prácticas</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="banner">
+    <span class="banner-icon">💡</span>
+    <div>
+      <strong>Regla de oro:</strong>
+      <p>Cuanto más contexto tenga Claude sobre tu proyecto (en CLAUDE.md), más autónomo y preciso será. Invierte tiempo en ese archivo.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-green">📝</div>
+        <div>
+          <div class="card-title">CLAUDE.md Efectivo</div>
+        </div>
+      </div>
+      <ul class="practice-list">
+        <li class="practice-item">
+          <span class="practice-dot dot-green"></span>
+          <div><strong>Sé específico con comandos</strong> <span>— escribe exactamente <code style="color:var(--accent2)">npm run dev</code>, no "corre el proyecto"</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-blue"></span>
+          <div><strong>Documenta el stack tecnológico</strong> <span>— versiones, frameworks y herramientas usadas</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-amber"></span>
+          <div><strong>Define convenciones de naming</strong> <span>— camelCase, snake_case, PascalCase por contexto</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-purple"></span>
+          <div><strong>Agrega restricciones explícitas</strong> <span>— "no usar any en TypeScript", "no jQuery"</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-red"></span>
+          <div><strong>Mantén jerarquía</strong> <span>— CLAUDE.md en subcarpetas para contexto específico de módulos</span></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">💬</div>
+        <div>
+          <div class="card-title">Prompts Efectivos</div>
+        </div>
+      </div>
+      <ul class="practice-list">
+        <li class="practice-item">
+          <span class="practice-dot dot-green"></span>
+          <div><strong>Sé específico y concreto</strong> <span>— incluye nombres de archivos, funciones y líneas cuando sea posible</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-blue"></span>
+          <div><strong>Divide tareas grandes</strong> <span>— "primero haz X, luego Y" en lugar de todo junto</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-amber"></span>
+          <div><strong>Usa @archivos</strong> <span>— referencia archivos específicos para dar contexto preciso</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-purple"></span>
+          <div><strong>Pide planes primero</strong> <span>— "explícame el plan antes de implementar" para tareas complejas</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-red"></span>
+          <div><strong>Itera en partes pequeñas</strong> <span>— valida cambios frecuentemente en lugar de grandes refactors</span></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-purple">🔒</div>
+        <div>
+          <div class="card-title">Seguridad y Permisos</div>
+        </div>
+      </div>
+      <ul class="practice-list">
+        <li class="practice-item">
+          <span class="practice-dot dot-green"></span>
+          <div><strong>Permisos mínimos necesarios</strong> <span>— solo permite las herramientas que el proyecto realmente usa</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-blue"></span>
+          <div><strong>Usa settings.local.json</strong> <span>— para overrides personales que no deben ir a git</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-amber"></span>
+          <div><strong>Revisa antes de confirmar</strong> <span>— lee los diffs antes de aprobar cambios destructivos</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-red"></span>
+          <div><strong>Nunca --dangerously-skip en prod</strong> <span>— solo para pipelines CI/CD controlados</span></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-amber">🔄</div>
+        <div>
+          <div class="card-title">Flujo de Trabajo Git</div>
+        </div>
+      </div>
+      <ul class="practice-list">
+        <li class="practice-item">
+          <span class="practice-dot dot-green"></span>
+          <div><strong>Commits frecuentes y descriptivos</strong> <span>— Claude puede hacer commits por ti si se lo pides</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-blue"></span>
+          <div><strong>Trabaja en branches</strong> <span>— nunca directamente en main/master</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-amber"></span>
+          <div><strong>Pide revisión de PRs</strong> <span>— usa <code style="color:var(--accent2)">/review</code> para análisis automático</span></div>
+        </li>
+        <li class="practice-item">
+          <span class="practice-dot dot-purple"></span>
+          <div><strong>Confirma push explícitamente</strong> <span>— Claude pregunta antes de pushear por defecto</span></div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       ATAJOS DE TECLADO
+  ══════════════════════════════════════════ -->
+  <div class="section-heading">
+    <span>⚡</span>
+    <h2>Atajos de Teclado</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">⌨️</div>
+        <div><div class="card-title">Sesión Interactiva</div></div>
+      </div>
+      <ul class="item-list">
+        <li class="item"><code class="item-code">Enter</code><span class="item-desc">enviar mensaje</span></li>
+        <li class="item"><code class="item-code">Shift+Enter</code><span class="item-desc">nueva línea en el mensaje</span></li>
+        <li class="item"><code class="item-code">Ctrl+C</code><span class="item-desc">cancelar operación en curso</span></li>
+        <li class="item"><code class="item-code">Ctrl+D</code><span class="item-desc">salir de Claude Code</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-green">📜</div>
+        <div><div class="card-title">Historial</div></div>
+      </div>
+      <ul class="item-list">
+        <li class="item"><code class="item-code">↑ / ↓</code><span class="item-desc">navegar historial de prompts</span></li>
+        <li class="item"><code class="item-code">Ctrl+R</code><span class="item-desc">búsqueda en historial</span></li>
+        <li class="item"><code class="item-code">Esc Esc</code><span class="item-desc">modo vim en el input</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-amber">🖥️</div>
+        <div><div class="card-title">IDE Integration</div></div>
+      </div>
+      <ul class="item-list">
+        <li class="item"><code class="item-code">VS Code</code><span class="item-desc">extensión oficial disponible</span></li>
+        <li class="item"><code class="item-code">JetBrains</code><span class="item-desc">plugin oficial disponible</span></li>
+        <li class="item"><code class="item-code">claude.ai/code</code><span class="item-desc">versión web disponible</span></li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Generado para <strong>nexus-learn-grow</strong> &nbsp;·&nbsp;
+  Documentación oficial: <a href="https://docs.anthropic.com/claude-code" target="_blank">docs.anthropic.com/claude-code</a>
+  &nbsp;·&nbsp; 2026
+</footer>
+
+</body>
+</html>
